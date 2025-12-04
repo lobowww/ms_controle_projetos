@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<classpath>
+	<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>
+	<classpathentry kind="src" path="ms-core-academico/src/main/java"/>
+	<classpathentry kind="src" path="ms-core-academico/src/test/java"/>
+	<classpathentry kind="src" path="ms-discovery/src/main/java"/>
+	<classpathentry kind="src" path="ms-discovery/src/test/java"/>
+	<classpathentry kind="src" path="ms-gateway/src/main/java"/>
+	<classpathentry kind="src" path="ms-gateway/src/test/java"/>
+	<classpathentry kind="src" path="ms-usuarios/src/main/java"/>
+	<classpathentry kind="src" path="ms-usuarios/src/test/java"/>
+	<classpathentry kind="src" path="Trabalho_arquitetura/apiback03-arquitetura-de-software-javeiros-main/src/main/java"/>
+	<classpathentry kind="output" path="Trabalho_arquitetura/apiback03-arquitetura-de-software-javeiros-main/target/classes"/>
+</classpath>

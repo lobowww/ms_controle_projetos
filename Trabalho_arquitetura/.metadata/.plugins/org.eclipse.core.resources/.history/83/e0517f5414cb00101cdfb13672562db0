@@ -1,0 +1,114 @@
+package com.projetos.controleprojetos.services;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.projetos.controleprojetos.dtos.ProjetoDTO;
+import com.projetos.controleprojetos.exceptions.AcessoNegadoException;
+import com.projetos.controleprojetos.exceptions.DuplicidadeProjetoException;
+import com.projetos.controleprojetos.exceptions.RecursoNaoEncontradoException;
+import com.projetos.controleprojetos.models.Professor;
+import com.projetos.controleprojetos.models.Projeto;
+import com.projetos.controleprojetos.models.enums.Perfil;
+import com.projetos.controleprojetos.models.enums.StatusProjeto;
+import com.projetos.controleprojetos.repositories.ProfessorRepository;
+import com.projetos.controleprojetos.repositories.ProjetoRepository;
+
+import com.projetos.controleprojetos.security.UserPrincipal;
+
+@Service
+public class ProjetoService {
+
+    @Autowired
+    private ProjetoRepository projetoRepository;
+    
+    @Autowired
+    private ProfessorRepository professorRepository;
+    public Projeto solicitarProjeto(ProjetoDTO dto) {
+        UserPrincipal userLogado = UsuarioService.authenticated();
+        if (userLogado == null) {
+            throw new AcessoNegadoException("Acesso negado: Usuário não autenticado.");
+        }
+
+        this.validarDuplicidade(dto.getNome());
+
+        Professor professor = professorRepository.findById(userLogado.getId())
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Professor (solicitante) não encontrado com ID: " + userLogado.getId()));
+
+        Projeto projeto = new Projeto();
+        projeto.setNome(dto.getNome());
+        projeto.setObjetivo(dto.getObjetivo());
+        projeto.setEscopo(dto.getEscopo());
+        projeto.setDataInicioPrevista(dto.getDataInicioPrevista());
+        projeto.setPublicoAlvo(dto.getPublicoAlvo());
+        
+        projeto.setProfessor(professor);
+        projeto.setStatus(StatusProjeto.AGUARDANDO);
+        projeto.setDataSolicitacao(LocalDate.now());
+        
+        return projetoRepository.save(projeto);
+    }
+
+    private void validarDuplicidade(String nome) {
+        Optional<Projeto> projetoExistente = projetoRepository.findByNome(nome);
+        if (projetoExistente.isPresent()) {
+            throw new DuplicidadeProjetoException("Projeto duplicado. Já existe um projeto com o nome: " + nome);
+        }
+    }
+    
+    public Projeto analisarSolicitacao(Integer id, StatusProjeto novoStatus) {
+        Projeto projeto = this.findById(id); 
+        
+        if (projeto.getStatus() == StatusProjeto.FINALIZADO && novoStatus == StatusProjeto.RECUSADO) {
+            throw new AcessoNegadoException("Ação inválida: Não é possível recusar um projeto já finalizado.");
+        }
+        
+        projeto.setStatus(novoStatus);
+        
+        return projetoRepository.save(projeto);
+    }
+    
+    public Projeto confirmarEntrega(Integer id) {
+        UserPrincipal userLogado = UsuarioService.authenticated();
+        Projeto projeto = this.findById(id);
+        
+        if (!projeto.getProfessor().getId().equals(userLogado.getId())) {
+            throw new AcessoNegadoException("Acesso negado: Você não é o solicitante deste projeto e não pode confirmar a entrega.");
+        }
+
+        if(projeto.getStatus() == StatusProjeto.FINALIZADO) {
+            projeto.setDataInicioFinalizacao(LocalDate.now());
+        } else {
+            throw new AcessoNegadoException("Ação inválida: O projeto precisa estar com status 'FINALIZADO' para ter a entrega confirmada.");
+        }
+        
+        return projetoRepository.save(projeto);
+    }
+
+    public List<Projeto> findProjetosByUsuario() {
+        UserPrincipal userLogado = UsuarioService.authenticated();
+        
+        if (userLogado.hasRole(Perfil.PROFESSOR)) {
+            return projetoRepository.findByProfessorId(userLogado.getId());
+        }
+        
+        if (userLogado.hasRole(Perfil.ALUNO)) {
+            return projetoRepository.findProjetosByMembroDeGrupo(userLogado.getId());
+        }
+        
+        if(userLogado.hasRole(Perfil.ADMIN)) {
+            return projetoRepository.findAll();
+        }
+        
+        return List.of(); 
+    }
+
+    public Projeto findById(Integer id) {
+        return projetoRepository.findById(id)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Projeto não encontrado com ID: " + id));
+    }
+}

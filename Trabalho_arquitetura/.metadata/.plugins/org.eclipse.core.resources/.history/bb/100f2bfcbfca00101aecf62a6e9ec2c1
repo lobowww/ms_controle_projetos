@@ -1,0 +1,36 @@
+package com.projetos.controleprojetos.dtos.copy;
+
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+
+public class GrupoTrabalhoDTO {
+
+    private Integer id;
+
+    @NotEmpty(message = "O nome do grupo é obrigatório.")
+    private String nome;
+
+    @NotNull(message = "A disponibilidade do grupo é obrigatória.")
+    private Boolean disponivel;
+
+    public GrupoTrabalhoDTO() {
+    }
+    public Integer getId() {
+        return id;
+    }
+    public void setId(Integer id) {
+        this.id = id;
+    }
+    public String getNome() {
+        return nome;
+    }
+    public void setNome(String nome) {
+        this.nome = nome;
+    }
+    public Boolean getDisponivel() {
+        return disponivel;
+    }
+    public void setDisponivel(Boolean disponivel) {
+        this.disponivel = disponivel;
+    }
+}

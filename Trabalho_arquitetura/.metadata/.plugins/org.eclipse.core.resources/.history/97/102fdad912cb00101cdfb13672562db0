@@ -1,0 +1,194 @@
+package com.projetos.controleprojetos.models.dtos;
+
+import java.io.Serializable;
+import java.time.LocalDate;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.projetos.controleprojetos.models.Projeto;
+
+import jakarta.validation.constraints.NotNull;
+
+
+public class ProjetoDTO implements Serializable{
+	private static final long serialVersionUID = 1L;
+	
+	private Integer id;
+	
+	@NotNull(message = "O campo TITULO é requerido")
+	private String titulo;
+	
+	@NotNull(message = "O campo OBJETIVO é requerido")
+	private String objetivo;
+	
+	@NotNull(message = "O campo ESCOPO é requerido")
+	private String escopo;
+	
+	@JsonFormat(pattern = "dd/MM/yyyy")
+	private LocalDate dataSolicitacao = LocalDate.now();
+	@JsonFormat(pattern = "dd/MM/yyyy")
+	private LocalDate dataInicioPrevista;
+	@JsonFormat(pattern = "dd/MM/yyyy")
+	private LocalDate dataFinalizacao;
+	
+	@NotNull(message = "O campo PUBLICO ALVO é requerido")
+	private String publicoAlvo;
+	
+	@NotNull(message = "O campo STATUS é requerido")
+	private Integer status;
+	
+	@NotNull(message = "O campo PROFESSOR é requerido")
+	private Integer professor;
+	
+	@NotNull(message = "O campo GRUPO é requerido")
+	private Integer grupo;
+	
+	@NotNull(message = "O campo ADMIN é requerido")
+	private Integer admin;
+	
+	private String nomeProfessor;
+	private String nomeGrupo;
+	private String nomeAdmin;
+	
+	public ProjetoDTO() {
+		super();
+	}
+
+	public ProjetoDTO(Projeto obj) {
+		super();
+		this.id = obj.getId();
+		this.titulo = obj.getTitulo();
+		this.objetivo = obj.getObjetivo();
+		this.escopo = obj.getEscopo();
+		this.dataSolicitacao = obj.getDataSolicitacao();
+		this.dataInicioPrevista = obj.getDataInicioPrevista();
+		this.dataFinalizacao = obj.getDataInicioFinalizacao();
+		this.publicoAlvo = obj.getPublicoAlvo();
+		this.status = obj.getStatus().getCodigo();
+		this.professor = obj.getProfessor().getId();
+		this.grupo = obj.getGrupo().getId();
+		this.admin = obj.getAdmin().getId();
+		this.nomeProfessor = obj.getProfessor().getNome();
+		this.nomeGrupo = obj.getGrupo().getNome();
+		this.nomeAdmin = obj.getAdmin().getNome();
+	}
+
+	public Integer getId() {
+		return id;
+	}
+
+	public void setId(Integer id) {
+		this.id = id;
+	}
+
+	public String getTitulo() {
+		return titulo;
+	}
+
+	public void setTitulo(String titulo) {
+		this.titulo = titulo;
+	}
+
+	public String getObjetivo() {
+		return objetivo;
+	}
+
+	public void setObjetivo(String objetivo) {
+		this.objetivo = objetivo;
+	}
+
+	public String getEscopo() {
+		return escopo;
+	}
+
+	public void setEscopo(String escopo) {
+		this.escopo = escopo;
+	}
+
+	public LocalDate getDataSolicitacao() {
+		return dataSolicitacao;
+	}
+
+	public void setDataSolicitacao(LocalDate dataSolicitacao) {
+		this.dataSolicitacao = dataSolicitacao;
+	}
+
+	public LocalDate getDataInicioPrevista() {
+		return dataInicioPrevista;
+	}
+
+	public void setDataInicioPrevista(LocalDate dataInicioPrevista) {
+		this.dataInicioPrevista = dataInicioPrevista;
+	}
+
+	public LocalDate getDataFinalizacao() {
+		return dataFinalizacao;
+	}
+
+	public void setDataFinalizacao(LocalDate dataFinalizacao) {
+		this.dataFinalizacao = dataFinalizacao;
+	}
+
+	public String getPublicoAlvo() {
+		return publicoAlvo;
+	}
+
+	public void setPublicoAlvo(String publicoAlvo) {
+		this.publicoAlvo = publicoAlvo;
+	}
+
+	public Integer getStatus() {
+		return status;
+	}
+
+	public void setStatus(Integer status) {
+		this.status = status;
+	}
+
+	public Integer getProfessor() {
+		return professor;
+	}
+
+	public void setProfessor(Integer professor) {
+		this.professor = professor;
+	}
+
+	public Integer getGrupo() {
+		return grupo;
+	}
+
+	public void setGrupoTrabalho(Integer grupo) {
+		this.grupo = grupo;
+	}
+
+	public Integer getAdmin() {
+		return admin;
+	}
+
+	public void setAdmin(Integer admin) {
+		this.admin = admin;
+	}
+
+	public String getNomeProfessor() {
+		return nomeProfessor;
+	}
+
+	public void setNomeProfessor(String nomeProfessor) {
+		this.nomeProfessor = nomeProfessor;
+	}
+
+	public String getNomeGrupo() {
+		return nomeGrupo;
+	}
+
+	public void setNomeGrupoTrabalho(String nomeGrupo) {
+		this.nomeGrupo = nomeGrupo;
+	}
+
+	public String getNomeAdmin() {
+		return nomeAdmin;
+	}
+
+	public void setNomeAdmin(String nomeAdmin) {
+		this.nomeAdmin = nomeAdmin;
+	}
+}

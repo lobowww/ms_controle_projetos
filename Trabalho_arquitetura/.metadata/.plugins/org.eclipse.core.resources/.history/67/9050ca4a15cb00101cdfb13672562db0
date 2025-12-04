@@ -1,0 +1,67 @@
+package com.projetos.controleprojetos.services;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.projetos.controleprojetos.models.Professor;
+import com.projetos.controleprojetos.models.Usuario;
+import com.projetos.controleprojetos.models.dtos.ProfessorDTO;
+import com.projetos.controleprojetos.repositories.ProfessorRepository;
+import com.projetos.controleprojetos.repositories.UsuarioRepository;
+import com.projetos.controleprojetos.services.exceptions.DataIntegrityViolationException;
+import com.projetos.controleprojetos.services.exceptions.ObjectNotFoundException;
+
+import jakarta.validation.Valid;
+
+@Service
+public class ProfessorService {
+
+    @Autowired
+    private ProfessorRepository repository;
+
+    @Autowired
+    private UsuarioRepository usuarioRepository;
+
+    public Professor findById(Integer id) {
+        Optional<Professor> obj = repository.findById(id);
+        return obj.orElseThrow(() -> new ObjectNotFoundException("Objeto não encontrado! Id: " + id));
+    }
+
+    public List<Professor> findAll() {
+        return repository.findAll();
+    }
+
+    public Professor create(ProfessorDTO objDTO) {
+        objDTO.setId(null);
+        validaPorEmail(objDTO);
+        Professor newObj = new Professor(objDTO);
+        return repository.save(newObj);
+    }
+
+    public Professor update(Integer id, @Valid ProfessorDTO objDTO) {
+        objDTO.setId(id);
+        Professor oldObj = findById(id);
+        validaPorEmail(objDTO);
+        oldObj = new Professor(objDTO);
+        return repository.save(oldObj);
+    }
+
+    public void delete(Integer id) {
+        Professor obj = findById(id);
+        // Regra de integridade: Não deletar Professor se ele estiver em grupos
+        if (obj.getGrupos().size() > 0) {
+            throw new DataIntegrityViolationException("Professor possui grupos vinculados e não pode ser deletado!");
+        }
+        repository.deleteById(id);
+    }
+
+    private void validaPorEmail(ProfessorDTO objDTO) {
+        Optional<Usuario> obj = usuarioRepository.findByEmail(objDTO.getEmail());
+        if (obj.isPresent() && obj.get().getId() != objDTO.getId()) {
+            throw new DataIntegrityViolationException("E-mail já cadastrado no sistema!");
+        }
+    }
+}

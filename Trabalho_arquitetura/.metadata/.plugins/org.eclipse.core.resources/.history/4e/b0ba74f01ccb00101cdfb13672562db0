@@ -1,0 +1,92 @@
+package com.projetos.controleprojetos.services;
+
+import java.util.Arrays;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.projetos.controleprojetos.models.Admin;
+import com.projetos.controleprojetos.models.Aluno;
+import com.projetos.controleprojetos.models.GrupoTrabalho;
+import com.projetos.controleprojetos.models.Professor;
+import com.projetos.controleprojetos.models.Projeto;
+import com.projetos.controleprojetos.models.enums.Perfil;
+import com.projetos.controleprojetos.models.enums.StatusProjeto;
+import com.projetos.controleprojetos.repositories.AdminRepository;
+import com.projetos.controleprojetos.repositories.AlunoRepository;
+import com.projetos.controleprojetos.repositories.GrupoTrabalhoRepository;
+import com.projetos.controleprojetos.repositories.ProfessorRepository;
+import com.projetos.controleprojetos.repositories.ProjetoRepository;
+
+@Service
+public class DBService {
+
+    @Autowired
+    private AlunoRepository alunoRepository;
+    @Autowired
+    private ProfessorRepository professorRepository;
+    @Autowired
+    private AdminRepository adminRepository;
+    @Autowired
+    private GrupoTrabalhoRepository grupoRepository;
+    @Autowired
+    private ProjetoRepository projetoRepository;
+
+    public void instanciaDB() {
+        // 1. Criando 3 Alunos
+        Aluno a1 = new Aluno(null, "João Silva", "joao@email.com", "123");
+        Aluno a2 = new Aluno(null, "Maria Souza", "maria@email.com", "123");
+        Aluno a3 = new Aluno(null, "Pedro Santos", "pedro@email.com", "123");
+        
+        // 2. Criando 3 Professores
+        Professor p1 = new Professor(null, "Prof. Xavier", "xavier@email.com", "123");
+        p1.addPerfil(Perfil.PROFESSOR); // Garantindo perfil correto
+        
+        Professor p2 = new Professor(null, "Prof. Snape", "snape@email.com", "123");
+        p2.addPerfil(Perfil.PROFESSOR);
+        
+        Professor p3 = new Professor(null, "Prof. Minerva", "minerva@email.com", "123");
+        p3.addPerfil(Perfil.PROFESSOR);
+
+        // 3. Criando 3 Admins
+        Admin adm1 = new Admin(null, "Admin Chefe", "admin@email.com", "123");
+        adm1.addPerfil(Perfil.ADMIN);
+        
+        Admin adm2 = new Admin(null, "Admin Supervisor", "sup@email.com", "123");
+        adm2.addPerfil(Perfil.ADMIN);
+        
+        Admin adm3 = new Admin(null, "Admin Auditor", "audit@email.com", "123");
+        adm3.addPerfil(Perfil.ADMIN);
+        
+        // Salvando usuários antes para gerar IDs (necessário para relacionamentos many-to-many)
+        alunoRepository.saveAll(Arrays.asList(a1, a2, a3));
+        professorRepository.saveAll(Arrays.asList(p1, p2, p3));
+        adminRepository.saveAll(Arrays.asList(adm1, adm2, adm3));
+
+        // 4. Criando 3 Grupos de Trabalho
+        GrupoTrabalho g1 = new GrupoTrabalho(null, "Grupo Alpha", true);
+        GrupoTrabalho g2 = new GrupoTrabalho(null, "Grupo Beta", true);
+        GrupoTrabalho g3 = new GrupoTrabalho(null, "Grupo Gamma", false); // Indisponível
+
+        // Adicionando membros aos grupos (Relacionamento ManyToMany)
+        g1.getMembros().addAll(Arrays.asList(a1, a2)); // João e Maria no Alpha
+        g2.getMembros().addAll(Arrays.asList(a2, a3)); // Maria e Pedro no Beta
+        g3.getMembros().addAll(Arrays.asList(a1));     // João no Gamma
+
+        // Salvando grupos
+        grupoRepository.saveAll(Arrays.asList(g1, g2, g3));
+
+        // 5. Criando 3 Projetos
+        Projeto proj1 = new Projeto(null, "Sistema de Gestão", "Criar um ERP", "Escopo fechado", "Empresas", 
+                StatusProjeto.EM_ANDAMENTO, p1, g1, adm1);
+        
+        Projeto proj2 = new Projeto(null, "App Mobile", "App de entrega", "Escopo aberto", "Público Geral", 
+                StatusProjeto.AGUARDANDO, p2, g2, adm1);
+        
+        Projeto proj3 = new Projeto(null, "Site Institucional", "Site da escola", "Escopo fechado", "Alunos", 
+                StatusProjeto.FINALIZADO, p3, g3, adm2);
+
+        // Salvando projetos
+        projetoRepository.saveAll(Arrays.asList(proj1, proj2, proj3));
+    }
+}

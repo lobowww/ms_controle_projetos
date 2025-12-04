@@ -1,0 +1,189 @@
+package com.projetos.controleprojetos.models;
+
+import java.io.Serializable;
+import java.time.LocalDate;
+import java.util.Objects;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.projetos.controleprojetos.models.enums.StatusProjeto;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+
+@Entity
+public class Projeto implements Serializable {
+	private static final long serialVersionUID = 1L;
+	
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Integer id;
+	
+	private String nome;
+	private String objetivo;
+	private String escopo;
+	
+	@JsonFormat(pattern = "dd/MM/yyyy")
+	private LocalDate dataSolicitacao = LocalDate.now();
+	@JsonFormat(pattern = "dd/MM/yyyy")
+	private LocalDate dataInicioPrevista;
+	@JsonFormat(pattern = "dd/MM/yyyy")
+	private LocalDate dataInicioFinalizacao;
+	
+	private String publicoAlvo;
+	private StatusProjeto status;
+	
+	@ManyToOne
+	@JoinColumn(name = "professor_id")
+	private Professor professor;
+	
+	@ManyToOne
+	@JoinColumn(name = "grupotrabalho_id")
+	private GrupoTrabalho grupo;
+	
+	@ManyToOne
+	@JoinColumn(name = "admin_id")
+	private Admin admin;
+
+	public Projeto() {
+		super();
+		// TODO Auto-generated constructor stub
+	}
+
+	public Projeto(Integer id, String nome, String objetivo, String escopo, String publicoAlvo, StatusProjeto status,
+			Professor professor, GrupoTrabalho grupo, Admin admin) {
+		super();
+		this.id = id;
+		this.nome = nome;
+		this.objetivo = objetivo;
+		this.escopo = escopo;
+		this.publicoAlvo = publicoAlvo;
+		this.status = status;
+		this.professor = professor;
+		this.grupo = grupo;
+		this.admin = admin;
+	}
+
+	public Integer getId() {
+		return id;
+	}
+
+	public void setId(Integer id) {
+		this.id = id;
+	}
+
+	public String getNome() {
+		return nome;
+	}
+
+	public void setNome(String nome) {
+		this.nome = nome;
+	}
+
+	public String getObjetivo() {
+		return objetivo;
+	}
+
+	public void setObjetivo(String objetivo) {
+		this.objetivo = objetivo;
+	}
+
+	public String getEscopo() {
+		return escopo;
+	}
+
+	public void setEscopo(String escopo) {
+		this.escopo = escopo;
+	}
+
+	public LocalDate getDataSolicitacao() {
+		return dataSolicitacao;
+	}
+
+	public void setDataSolicitacao(LocalDate dataSolicitacao) {
+		this.dataSolicitacao = dataSolicitacao;
+	}
+
+	public LocalDate getDataInicioPrevista() {
+		return dataInicioPrevista;
+	}
+
+	public void setDataInicioPrevista(LocalDate dataInicioPrevista) {
+		this.dataInicioPrevista = dataInicioPrevista;
+	}
+
+	public LocalDate getDataInicioFinalizacao() {
+		return dataInicioFinalizacao;
+	}
+
+	public void setDataInicioFinalizacao(LocalDate dataInicioFinalizacao) {
+		this.dataInicioFinalizacao = dataInicioFinalizacao;
+	}
+
+	public String getPublicoAlvo() {
+		return publicoAlvo;
+	}
+
+	public void setPublicoAlvo(String publicoAlvo) {
+		this.publicoAlvo = publicoAlvo;
+	}
+
+	public StatusProjeto getStatus() {
+		return status;
+	}
+
+	public void setStatus(StatusProjeto status) {
+		this.status = status;
+	}
+
+	public Professor getProfessor() {
+		return professor;
+	}
+
+	public void setProfessor(Professor professor) {
+		this.professor = professor;
+	}
+
+	public GrupoTrabalho getGrupo() {
+		return grupo;
+	}
+
+	public void setGrupo(GrupoTrabalho grupo) {
+		this.grupo = grupo;
+	}
+
+	public Admin getAdmin() {
+		return admin;
+	}
+
+	public void setAdmin(Admin admin) {
+		this.admin = admin;
+	}
+
+	public static long getSerialversionuid() {
+		return serialVersionUID;
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(id);
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		Projeto other = (Projeto) obj;
+		return Objects.equals(id, other.id);
+	} 
+	
+	
+	
+}

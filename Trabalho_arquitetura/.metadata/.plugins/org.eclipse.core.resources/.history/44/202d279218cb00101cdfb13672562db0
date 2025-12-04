@@ -1,0 +1,24 @@
+package com.projetos.controleprojetos.services;
+
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.projetos.controleprojetos.models.GrupoTrabalho;
+import com.projetos.controleprojetos.repositories.GrupoTrabalhoRepository;
+import com.projetos.controleprojetos.services.exceptions.ObjectNotFoundException;
+
+@Service
+public class GrupoTrabalhoService {
+
+    @Autowired
+    private GrupoTrabalhoRepository repository;
+
+    public GrupoTrabalho findById(Integer id) {
+        Optional<GrupoTrabalho> obj = repository.findById(id);
+        return obj.orElseThrow(() -> new ObjectNotFoundException("Grupo não encontrado! Id: " + id));
+    }
+    
+    // Outros métodos CRUD podem ser implementados conforme necessidade
+}

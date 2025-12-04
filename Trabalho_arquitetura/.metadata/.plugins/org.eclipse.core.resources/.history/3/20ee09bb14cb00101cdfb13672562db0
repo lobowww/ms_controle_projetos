@@ -1,0 +1,72 @@
+package com.projetos.controleprojetos.services;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder; // Importe o PasswordEncoder
+import org.springframework.stereotype.Service;
+
+import com.projetos.controleprojetos.dtos.ProfessorDTO;
+import com.projetos.controleprojetos.exceptions.RecursoNaoEncontradoException;
+import com.projetos.controleprojetos.exceptions.ViolacaoIntegridadeDadosException; // Importe a nova exceção
+import com.projetos.controleprojetos.models.Professor;
+import com.projetos.controleprojetos.models.Usuario;
+import com.projetos.controleprojetos.models.enums.Perfil;
+import com.projetos.controleprojetos.repositories.ProfessorRepository;
+import com.projetos.controleprojetos.repositories.UsuarioRepository;
+
+@Service
+public class ProfessorService {
+
+    @Autowired
+    private ProfessorRepository repository;
+
+    @Autowired
+    private UsuarioRepository usuarioRepository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    public Professor findById(Integer id) {
+        Optional<Professor> obj = repository.findById(id);
+        return obj.orElseThrow(() -> new RecursoNaoEncontradoException("Professor não encontrado! ID: " + id));
+    }
+
+    public List<Professor> findAll() {
+        return repository.findAll();
+    }
+
+    public Professor create(ProfessorDTO dto) {
+        validaPorEmail(dto);
+
+        Professor newObj = new Professor();
+        newObj.setNome(dto.getNome());
+        newObj.setEmail(dto.getEmail());
+        newObj.setSenha(passwordEncoder.encode(dto.getSenha()));
+
+        return repository.save(newObj);
+    }
+    public Professor update(Integer id, ProfessorDTO dto) {
+        dto.setId(id);
+        Professor oldObj = findById(id);
+        validaPorEmail(dto);
+
+        oldObj.setNome(dto.getNome());
+        oldObj.setEmail(dto.getEmail());
+        oldObj.setSenha(passwordEncoder.encode(dto.getSenha()));
+
+        return repository.save(oldObj);
+    }
+    public void delete(Integer id) {
+        Professor obj = findById(id);
+        repository.deleteById(id);
+    }
+
+    private void validaPorEmail(ProfessorDTO dto) {
+        Optional<Usuario> usuario = usuarioRepository.findByEmail(dto.getEmail());
+        if (usuario.isPresent() && !usuario.get().getId().equals(dto.getId())) {
+            throw new ViolacaoIntegridadeDadosException("E-mail já cadastrado no sistema!");
+        }
+    }
+}

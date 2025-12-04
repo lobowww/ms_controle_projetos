@@ -1,0 +1,25 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: ms-gateway
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+      routes:
+        - id: usuarios-route
+          uri: lb://ms-usuarios
+          predicates:
+            - Path=/login/**, /admins/**, /professores/**, /alunos/**
+        - id: academico-route
+          uri: lb://ms-core-academico
+          predicates:
+            - Path=/projetos/**, /grupos/**
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/

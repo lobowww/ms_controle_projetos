@@ -1,0 +1,36 @@
+package com.projetos.controleprojetos.models.enums;
+
+public enum Perfil {
+	ADMIN(0, "ROLE_ADMIN"), PROFESSOR(1, "ROLE_PROFESSOR"), ALUNO(2, "ROLE_ALUNO");
+	
+	private Integer codigo;
+	private String descricao;
+	
+	//Construtor
+	private Perfil(Integer codigo, String descricao) {
+		this.codigo = codigo;
+		this.descricao = descricao;
+	}
+	
+	//Getters e Setters
+	public Integer getCodigo() {
+		return codigo;
+	}
+
+	public String getDescricao() {
+		return descricao;
+	}
+	
+	// Método que recebe o número(código) e retorna o perfil -> Recebe 1 - Retorno: Perfil.PROFESSOR
+	public static Perfil toEnum(Integer cod) {
+		if(cod == null) {
+			return null;
+		}
+		for(Perfil x : Perfil.values()) {
+			if(cod.equals(x.getCodigo())) {
+				return x;
+			}
+		}
+		throw new IllegalArgumentException("Perfil inválido!");
+	}
+}

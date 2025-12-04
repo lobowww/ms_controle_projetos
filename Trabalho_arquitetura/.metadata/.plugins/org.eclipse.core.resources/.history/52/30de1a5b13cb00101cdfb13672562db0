@@ -1,0 +1,5 @@
+package com.projetos.controleprojetos.repositories;
+
+public interface UsuarioRepository {
+
+}

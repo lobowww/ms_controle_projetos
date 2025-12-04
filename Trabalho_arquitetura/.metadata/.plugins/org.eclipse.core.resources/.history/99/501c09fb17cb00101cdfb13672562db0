@@ -1,0 +1,83 @@
+// Crie este arquivo em: com/projetos/controleprojetos/services/DBService.java
+package com.projetos.controleprojetos.services;
+
+import java.time.LocalDate;
+import java.util.Arrays;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+// Importe TODOS os seus modelos e enums
+import com.projetos.controleprojetos.models.Admin;
+import com.projetos.controleprojetos.models.Aluno;
+import com.projetos.controleprojetos.models.GrupoTrabalho;
+import com.projetos.controleprojetos.models.Professor;
+import com.projetos.controleprojetos.models.Projeto;
+import com.projetos.controleprojetos.models.enums.Perfil;
+import com.projetos.controleprojetos.models.enums.StatusProjeto;
+
+// Importe TODOS os seus repositórios
+import com.projetos.controleprojetos.repositories.AdminRepository;
+import com.projetos.controleprojetos.repositories.AlunoRepository;
+import com.projetos.controleprojetos.repositories.GrupoTrabalhoRepository;
+import com.projetos.controleprojetos.repositories.ProfessorRepository;
+import com.projetos.controleprojetos.repositories.ProjetoRepository;
+
+@Service
+public class DBService {
+
+	// Injete todos os repositórios que você vai usar
+	@Autowired
+	private AdminRepository adminRepository;
+	@Autowired
+	private ProfessorRepository professorRepository;
+	@Autowired
+	private AlunoRepository alunoRepository;
+	@Autowired
+	private GrupoTrabalhoRepository grupoTrabalhoRepository;
+	@Autowired
+	private ProjetoRepository projetoRepository;
+	
+	public void instanciaDB() {
+		// 1. CRIE OS USUÁRIOS
+		// (A senha "123" deve ser criptografada num projeto real)
+		Admin adm1 = new Admin(null, "Administrador Master", "admin@email.com", "123");
+		Professor prof1 = new Professor(null, "Professor Carlos", "carlos@email.com", "123");
+		Aluno alu1 = new Aluno(null, "Ana Silva", "ana@email.com", "123");
+		Aluno alu2 = new Aluno(null, "Bruno Guedes", "bruno@email.com", "123");
+		
+		// Adiciona os perfis corretos (além do de ALUNO que já vem por padrão)
+		adm1.addPerfil(Perfil.ADMIN);
+		prof1.addPerfil(Perfil.PROFESSOR);
+		
+		// 2. CRIE OS GRUPOS
+		GrupoTrabalho g1 = new GrupoTrabalho(null, "Equipe Alpha", true);
+		GrupoTrabalho g2 = new GrupoTrabalho(null, "Equipe Beta", false);
+		
+		// 3. SALVE OS USUÁRIOS E GRUPOS (para eles terem IDs)
+		adminRepository.save(adm1);
+		professorRepository.save(prof1);
+		alunoRepository.saveAll(Arrays.asList(alu1, alu2));
+		grupoTrabalhoRepository.saveAll(Arrays.asList(g1, g2));
+		
+		// 4. CRIE AS RELAÇÕES ENTRE ELES
+		g1.adicionarMembro(alu1); // Ana na Equipe Alpha
+		g1.adicionarMembro(alu2); // Bruno na Equipe Alpha
+		g2.adicionarMembro(alu1); // Ana também na Equipe Beta
+		
+		// 5. CRIE OS PROJETOS E ASSOCIE-OS
+		Projeto p1 = new Projeto(null, "Sistema de Biblioteca", "Digitalizar acervo da biblioteca", 
+				"Criar sistema web com CRUD", "Alunos e Professores", 
+				StatusProjeto.AGUARDANDO, prof1, g1, adm1);
+		p1.setDataInicioPrevista(LocalDate.now().plusMonths(1));
+		
+		Projeto p2 = new Projeto(null, "App de Eventos", "App para eventos da faculdade", 
+				"App mobile com agenda", "Comunidade Acadêmica", 
+				StatusProjeto.EM_ANDAMENTO, prof1, g2, adm1);
+		p2.setDataInicioPrevista(LocalDate.now().plusDays(10));
+		
+		// 6. SALVE AS MUDANÇAS (grupos com novos membros) E OS NOVOS PROJETOS
+		grupoTrabalhoRepository.saveAll(Arrays.asList(g1, g2));
+		projetoRepository.saveAll(Arrays.asList(p1, p2));
+	}
+}

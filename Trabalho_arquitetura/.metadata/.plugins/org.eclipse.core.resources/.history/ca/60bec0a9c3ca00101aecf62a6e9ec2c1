@@ -1,0 +1,38 @@
+package com.projetos.controleprojetos.dtos;
+
+import java.time.LocalDate;
+import com.fasterxml.jackson.annotation.JsonFormat;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
+
+public class ProjetoDTO {
+
+    private Integer id;
+    
+    @NotEmpty(message = "O campo NOME é obrigatório.")
+    private String nome;
+    
+    @NotEmpty(message = "O campo OBJETIVO é obrigatório.")
+    private String objetivo;
+    
+    private String escopo;
+    
+    @JsonFormat(pattern = "dd/MM/yyyy")
+    @NotNull(message = "A DATA INÍCIO PREVISTA é obrigatória.")
+    private LocalDate dataInicioPrevista;
+    
+    private String publicoAlvo;
+
+    public Integer getId() { return id; }
+    public void setId(Integer id) { this.id = id; }
+    public String getNome() { return nome; }
+    public void setNome(String nome) { this.nome = nome; }
+    public String getObjetivo() { return objetivo; }
+    public void setObjetivo(String objetivo) { this.objetivo = objetivo; }
+    public String getEscopo() { return escopo; }
+    public void setEscopo(String escopo) { this.escopo = escopo; }
+    public LocalDate getDataInicioPrevista() { return dataInicioPrevista; }
+    public void setDataInicioPrevista(LocalDate dataInicioPrevista) { this.dataInicioPrevista = dataInicioPrevista; }
+    public String getPublicoAlvo() { return publicoAlvo; }
+    public void setPublicoAlvo(String publicoAlvo) { this.publicoAlvo = publicoAlvo; }
+}

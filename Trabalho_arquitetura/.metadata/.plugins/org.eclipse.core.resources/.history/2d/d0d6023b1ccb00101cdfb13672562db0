@@ -1,0 +1,5 @@
+package com.projetos.controleprojetos.services;
+
+public class UserDetailsServiceImpl {
+
+}

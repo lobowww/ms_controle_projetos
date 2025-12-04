@@ -1,0 +1,36 @@
+package com.projetos.controleprojetos.models;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.projetos.controleprojetos.models.enums.Perfil;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.OneToMany;
+
+@Entity
+public class Professor extends Usuario {
+	private static final long serialVersionUID = 1L;
+	
+	@OneToMany(mappedBy = "professor")
+	private List<Projeto> projetos = new ArrayList<>();
+
+	public Professor() {
+		super();
+		addPerfil(Perfil.PROFESSOR);
+	}
+
+	public Professor(Integer id, String nome, String email, String senha) {
+		super(id, nome, email, senha);
+		addPerfil(Perfil.PROFESSOR);
+	}
+
+	public List<Projeto> getProjetos() {
+		return projetos;
+	}
+
+	// Sugestão: Renomear este método para "setProjetos"
+	public void setChamados(List<Projeto> projetos) {
+		this.projetos = projetos;
+	}
+}

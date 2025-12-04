@@ -1,0 +1,47 @@
+package com.projetos.controleprojetos.controllers;
+
+import com.projetos.controleprojetos.dtos.CredenciaisDTO;
+import com.projetos.controleprojetos.dtos.TokenDTO;
+import com.projetos.controleprojetos.services.JwtService;
+
+// REMOVEMOS o import do Lombok: import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+
+@CrossOrigin(origins = "*")
+@RestController
+public class AuthController {
+
+    private final AuthenticationManager authenticationManager;
+    private final JwtService jwtService;
+    private final UserDetailsService userDetailsService; 
+
+    public AuthController(AuthenticationManager authenticationManager, JwtService jwtService, UserDetailsService userDetailsService) {
+        this.authenticationManager = authenticationManager;
+        this.jwtService = jwtService;
+        this.userDetailsService = userDetailsService;
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<TokenDTO> login(@RequestBody CredenciaisDTO credenciais) {
+        
+        authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(
+                        credenciais.getEmail(),
+                        credenciais.getSenha()
+                )
+        );
+
+        final UserDetails userDetails = userDetailsService.loadUserByUsername(credenciais.getEmail());
+        final String token = jwtService.generateToken(userDetails);
+
+        return ResponseEntity.ok(new TokenDTO(credenciais.getEmail(),token)); 
+    }
+}
